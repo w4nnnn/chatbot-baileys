@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-server
 *.local
 
 # Editor directories and files
@@ -23,4 +24,12 @@ dist-ssr
 *.sln
 *.sw?
 
-reference
+# WhatsApp Auth
+auth_info_baileys/
+
+# Database
+*.db
+*.db-journal
+
+# Temp files
+temp_*
