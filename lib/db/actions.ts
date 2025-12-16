@@ -1,5 +1,5 @@
-import { db } from './index';
-import { apiKeys, configs } from './schema';
+import { db } from './index.js';
+import { apiKeys, configs } from './schema.js';
 import { eq } from 'drizzle-orm';
 
 // Cache untuk instruction global

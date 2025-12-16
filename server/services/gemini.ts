@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { getApiKeys, getInstructionGlobal } from '../lib/db/actions';
+import { getApiKeys, getInstructionGlobal } from '../../lib/db/actions.js';
 
 const KEY_HEALTH = new Map<string, { failureCount: number, backoffUntil: number }>();
 const MAX_TRIES_PER_REQUEST = 4;

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { whatsappService } from '../services/whatsapp';
+import { whatsappService } from '../services/whatsapp.js';
 import {
     getAllApiKeys,
     addApiKey,
@@ -7,7 +7,7 @@ import {
     getConfig,
     setConfig,
     getAllConfigs
-} from '../lib/db/actions';
+} from '../../lib/db/actions.js';
 import QRCode from 'qrcode';
 
 const router = Router();

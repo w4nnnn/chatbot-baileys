@@ -2,8 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import apiRoutes from './routes/api';
-import { loadInstructionToCache } from './lib/db/actions';
+import apiRoutes from './routes/api.js';
+import { loadInstructionToCache } from '../lib/db/actions.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

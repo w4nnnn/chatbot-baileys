@@ -5,11 +5,28 @@ import makeWASocket, {
     downloadMediaMessage
 } from 'baileys';
 import pino from 'pino';
-import { textToGemini, mediaToGemini } from './gemini';
+import { textToGemini, mediaToGemini } from './gemini.js';
 import { writeFile, unlink, rm } from 'fs/promises';
 import path from 'path';
-import { getIsGroupResponseEnabled } from '../lib/db/actions';
+import { getIsGroupResponseEnabled } from '../../lib/db/actions.js';
 import { EventEmitter } from 'events';
+
+// Suppress specific Baileys logs
+const originalLog = console.log;
+const originalError = console.error;
+
+console.log = (...args) => {
+    const msg = args[0];
+    if (msg && typeof msg === 'string' && msg.includes('Closing session')) return;
+    if (msg && typeof msg === 'object' && msg._chains) return; // SessionEntry object
+    originalLog.apply(console, args);
+};
+
+console.error = (...args) => {
+    const msg = args[0];
+    if (msg && typeof msg === 'string' && msg.includes('Closing session')) return;
+    originalError.apply(console, args);
+};
 
 export type WhatsAppStatus = 'stopped' | 'connecting' | 'connected' | 'qr';
 
