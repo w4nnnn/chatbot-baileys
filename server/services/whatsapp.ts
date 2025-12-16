@@ -30,12 +30,18 @@ console.error = (...args) => {
 
 export type WhatsAppStatus = 'stopped' | 'connecting' | 'connected' | 'qr';
 
+// QR Timeout in milliseconds (5 minutes)
+const QR_TIMEOUT_MS = 5 * 60 * 1000;
+
 class WhatsAppService extends EventEmitter {
     private sock: WASocket | null = null;
     private status: WhatsAppStatus = 'stopped';
     private qrCode: string | null = null;
     private messageStore: Record<string, any[]> = {};
     private authPath = 'auth_info_baileys';
+    private shouldAutoReconnect = true;
+    private qrTimeoutTimer: NodeJS.Timeout | null = null;
+    private qrGeneratedAt: number | null = null;
 
     constructor() {
         super();
@@ -58,6 +64,30 @@ class WhatsAppService extends EventEmitter {
         this.qrCode = qr;
         if (qr) {
             this.emit('qr', qr);
+        } else {
+            // Clear QR timeout when QR is cleared
+            this.clearQRTimeout();
+        }
+    }
+
+    private clearQRTimeout() {
+        if (this.qrTimeoutTimer) {
+            clearTimeout(this.qrTimeoutTimer);
+            this.qrTimeoutTimer = null;
+        }
+        this.qrGeneratedAt = null;
+    }
+
+    private startQRTimeout() {
+        // Only start timeout on first QR generation
+        if (this.qrGeneratedAt === null) {
+            this.qrGeneratedAt = Date.now();
+            this.qrTimeoutTimer = setTimeout(() => {
+                if (this.status === 'qr') {
+                    console.log('QR code timeout after 5 minutes, stopping...');
+                    this.stop();
+                }
+            }, QR_TIMEOUT_MS);
         }
     }
 
@@ -83,6 +113,7 @@ class WhatsAppService extends EventEmitter {
             return;
         }
 
+        this.shouldAutoReconnect = true;
         this.setStatus('connecting');
         await this.connect();
     }
@@ -103,14 +134,20 @@ class WhatsAppService extends EventEmitter {
                 if (qr) {
                     this.setQR(qr);
                     this.setStatus('qr');
+                    this.startQRTimeout();
                     console.log('QR Code generated, waiting for scan...');
                 }
 
                 if (connection === 'close') {
-                    const shouldReconnect = (lastDisconnect?.error as any)?.output?.statusCode !== DisconnectReason.loggedOut;
+                    const statusCode = (lastDisconnect?.error as any)?.output?.statusCode;
+                    const isLoggedOut = statusCode === DisconnectReason.loggedOut;
                     console.log('Connection closed:', lastDisconnect?.error?.message || 'Unknown reason');
 
-                    if (shouldReconnect && this.status !== 'stopped') {
+                    // Only reconnect if:
+                    // 1. Not manually stopped (shouldAutoReconnect = true)
+                    // 2. Not logged out
+                    // 3. Status is not already stopped
+                    if (this.shouldAutoReconnect && !isLoggedOut && this.status !== 'stopped') {
                         console.log('Reconnecting...');
                         setTimeout(() => this.connect(), 3000);
                     } else {
@@ -121,6 +158,7 @@ class WhatsAppService extends EventEmitter {
                     console.log('WhatsApp connected successfully!');
                     this.setStatus('connected');
                     this.setQR(null);
+                    this.clearQRTimeout();
                 }
             });
 
@@ -133,6 +171,7 @@ class WhatsAppService extends EventEmitter {
         } catch (error) {
             console.error('Error connecting to WhatsApp:', error);
             this.setStatus('stopped');
+            this.setQR(null);
         }
     }
 
@@ -255,6 +294,10 @@ class WhatsAppService extends EventEmitter {
             return;
         }
 
+        // Disable auto-reconnect
+        this.shouldAutoReconnect = false;
+        this.clearQRTimeout();
+
         if (this.sock) {
             this.sock.end(undefined);
             this.sock = null;
@@ -267,6 +310,10 @@ class WhatsAppService extends EventEmitter {
     }
 
     async logout(): Promise<void> {
+        // Disable auto-reconnect first
+        this.shouldAutoReconnect = false;
+        this.clearQRTimeout();
+
         if (this.sock) {
             try {
                 await this.sock.logout();

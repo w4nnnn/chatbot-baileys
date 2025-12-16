@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
@@ -24,7 +25,7 @@ const PORT = process.env.PORT || 3000;
 
 // Session middleware
 const sessionMiddleware = session({
-    secret: process.env.SESSION_SECRET || 'chatbot-baileys-secret-key',
+    secret: process.env.SESSION_SECRET!,
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -33,6 +34,10 @@ const sessionMiddleware = session({
         maxAge: 24 * 60 * 60 * 1000 // 24 hours
     }
 });
+
+if (!process.env.SESSION_SECRET) {
+    throw new Error('SESSION_SECRET is not defined in .env file');
+}
 
 // Middleware
 app.use(cors({ credentials: true, origin: true }));

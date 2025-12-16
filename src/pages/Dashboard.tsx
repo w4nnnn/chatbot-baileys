@@ -84,7 +84,8 @@ function Dashboard({ user, onLogout }: DashboardProps) {
 
         newSocket.on('whatsapp:status', (newStatus: WhatsAppStatus) => {
             setStatus(newStatus);
-            if (newStatus === 'connected') {
+            // Clear QR code when status is not 'qr'
+            if (newStatus !== 'qr') {
                 setQrCode(null);
             }
         });
@@ -340,9 +341,8 @@ function Dashboard({ user, onLogout }: DashboardProps) {
                     <div>
                         <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
                             <MessageSquare className="w-8 h-8 text-green-500" />
-                            Admin Panel WhatsApp Bot
+                            Panel WhatsApp Chatot
                         </h1>
-                        <p className="text-slate-400">Kelola chatbot AI WhatsApp Anda</p>
                     </div>
                     <div className="flex items-center gap-3">
                         <button
@@ -534,7 +534,6 @@ function Dashboard({ user, onLogout }: DashboardProps) {
                         <Card className="bg-slate-800/50 border-slate-700">
                             <CardHeader>
                                 <CardTitle className="text-white">Pengaturan Bot</CardTitle>
-                                <CardDescription>Konfigurasi perilaku bot AI Anda</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-6">
                                 {/* System Instruction */}

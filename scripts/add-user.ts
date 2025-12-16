@@ -4,6 +4,7 @@
  * Usage: npx tsx scripts/add-user.ts --username <username> --password <password>
  */
 
+import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { db } from '../lib/db/index.js';
 import { users } from '../lib/db/schema.js';
@@ -24,8 +25,8 @@ async function main() {
     }
 
     if (!username || !password) {
-        console.error('Usage: npx tsx scripts/add-user.ts --username <username> --password <password>');
-        console.error('  atau: npx tsx scripts/add-user.ts -u <username> -p <password>');
+        console.error('Usage: npx tsx scripts/add-user.ts -u <username> -p <password>');
+        console.error('  atau: npm run add-user -- -u <username> -p <password>');
         process.exit(1);
     }
 

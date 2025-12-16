@@ -33,3 +33,7 @@ auth_info_baileys/
 
 # Temp files
 temp_*
+
+.env
+
+reference/
